@@ -1,0 +1,597 @@
+#:import dp kivy.metrics.dp
+#:import sp kivy.metrics.sp
+#:import T theme
+
+# ───────────── Dasar teks & ikon ─────────────
+<Txt>:
+    size_hint_y: None
+    height: self.texture_size[1]
+    text_size: self.width, None
+    color: T.TEXT
+    font_size: sp(14)
+    halign: 'left'
+    valign: 'top'
+    markup: True
+    line_height: 1.18
+
+<H1@Txt>:
+    font_size: sp(24)
+    bold: True
+
+<H2@Txt>:
+    font_size: sp(16)
+    bold: True
+
+<Muted@Txt>:
+    color: T.MUTED
+    font_size: sp(13)
+
+<Icon>:
+    font_size: sp(24)
+    color: T.TEXT
+
+# ───────────── Komponen ─────────────
+<Card>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: self.minimum_height
+    padding: dp(16)
+    spacing: dp(8)
+    canvas.before:
+        Color:
+            rgba: 0.04, 0.25, 0.22, 0.05
+        RoundedRectangle:
+            pos: self.x, self.y - dp(2)
+            size: self.size
+            radius: [self.radius]
+        Color:
+            rgba: self.bg
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [self.radius]
+
+<RoundBtn>:
+    size_hint_y: None
+    height: dp(52)
+    font_size: sp(15)
+    bold: True
+    color: self.fg
+    canvas.before:
+        Color:
+            rgba: list(self.bg[:3]) + [1 if self.state == 'normal' else .8]
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(14)]
+
+<Badge>:
+    size_hint: None, None
+    size: self.texture_size[0] + dp(26), dp(28)
+    font_size: sp(12.5)
+    bold: True
+    color: T.PRIMARY
+    canvas.before:
+        Color:
+            rgba: self.bg
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(14)]
+
+<PillBar>:
+    size_hint_y: None
+    height: dp(8)
+    canvas:
+        Color:
+            rgba: self.track
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [self.height / 2]
+        Color:
+            rgba: self.fill
+        RoundedRectangle:
+            pos: self.pos
+            size: (max(self.width * self.value, self.height) if self.value > 0 else 0, self.height)
+            radius: [self.height / 2]
+
+<IconBadge>:
+    canvas.before:
+        Color:
+            rgba: self.bg
+        Ellipse:
+            pos: self.pos
+            size: self.size
+    Icon:
+        icon: root.icon
+        color: root.fg
+        font_size: sp(22)
+        size_hint: None, None
+        size: dp(30), dp(30)
+        pos_hint: {'center_x': .5, 'center_y': .5}
+
+<Page>:
+    do_scroll_x: False
+    bar_width: dp(3)
+    Body:
+        id: body
+        orientation: 'vertical'
+        size_hint_y: None
+        height: self.minimum_height
+        padding: dp(16), dp(16), dp(16), dp(24)
+        spacing: dp(14)
+
+<AppBar>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: self.minimum_height
+    padding: dp(8), dp(6), dp(8), dp(16)
+    BoxLayout:
+        size_hint_y: None
+        height: dp(52)
+        IconBtn:
+            icon: 'back'
+            font_size: sp(26)
+            color: 1, 1, 1, 1
+            size_hint_x: None
+            width: dp(48) if root.show_back else dp(12)
+            opacity: 1 if root.show_back else 0
+            disabled: not root.show_back
+            on_release: app.back()
+        Label:
+            text: root.title
+            bold: True
+            font_size: sp(19)
+            color: 1, 1, 1, 1
+            text_size: self.size
+            halign: 'left'
+            valign: 'middle'
+
+<Gauge>:
+    Label:
+        pos_hint: {'x': 0, 'y': 0}
+        text: '%.1f%%' % root.value
+        font_size: sp(32)
+        bold: True
+        color: root.color
+
+<ResultHero>:
+    padding: dp(18)
+    spacing: dp(10)
+    Muted:
+        text: 'DIAGNOSA UTAMA'
+        bold: True
+        halign: 'center'
+    Gauge:
+        size_hint: None, None
+        size: dp(180), dp(180)
+        pos_hint: {'center_x': .5}
+        value: root.persen
+        color: root.warna
+    H2:
+        text: root.nama
+        halign: 'center'
+        font_size: sp(20)
+    Badge:
+        pos_hint: {'center_x': .5}
+        text: root.kategori
+        color: root.warna
+        bg: list(root.warna[:3]) + [.14]
+    Txt:
+        text: root.deskripsi
+        halign: 'center'
+        color: T.MUTED
+
+<BarRow>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: self.minimum_height
+    spacing: dp(6)
+    BoxLayout:
+        size_hint_y: None
+        height: self.minimum_height
+        spacing: dp(8)
+        Txt:
+            text: root.name
+        Label:
+            text: root.label_persen
+            bold: True
+            font_size: sp(14)
+            color: root.warna
+            size_hint_x: None
+            width: dp(58)
+            text_size: self.width, None
+            halign: 'right'
+            valign: 'top'
+    PillBar:
+        value: root.persen / 100.
+        fill: root.warna
+
+<ListTile>:
+    orientation: 'horizontal'
+    height: max(dp(78), tcol.height + dp(26))
+    padding: dp(14), dp(10)
+    spacing: dp(12)
+    IconBadge:
+        size_hint: None, None
+        size: dp(46), dp(46)
+        pos_hint: {'center_y': .5}
+        icon: root.icon
+    BoxLayout:
+        id: tcol
+        orientation: 'vertical'
+        size_hint_y: None
+        height: self.minimum_height
+        pos_hint: {'center_y': .5}
+        spacing: dp(3)
+        Txt:
+            text: root.title
+            bold: True
+            font_size: sp(14)
+        Muted:
+            text: root.subtitle
+            font_size: sp(12)
+    Icon:
+        icon: root.trailing
+        color: T.MUTED
+        size_hint_x: None
+        width: dp(24)
+
+<MenuTile>:
+    height: dp(128)
+    padding: dp(14)
+    spacing: dp(8)
+    IconBadge:
+        size_hint: None, None
+        size: dp(42), dp(42)
+        icon: root.icon
+    Widget:
+    Label:
+        text: root.title
+        bold: True
+        font_size: sp(15)
+        size_hint_y: None
+        height: dp(20)
+        color: T.TEXT
+        text_size: self.size
+        halign: 'left'
+        valign: 'middle'
+    Label:
+        text: root.subtitle
+        font_size: sp(12)
+        size_hint_y: None
+        height: dp(16)
+        color: T.MUTED
+        text_size: self.size
+        halign: 'left'
+        valign: 'middle'
+
+<OptionBtn>:
+    size_hint_y: None
+    height: dp(54)
+    padding: dp(16), 0
+    spacing: dp(12)
+    canvas.before:
+        Color:
+            rgba: T.PRIMARY_LIGHT if self.selected else T.WHITE
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(14)]
+        Color:
+            rgba: T.PRIMARY if self.selected else T.LINE
+        Line:
+            rounded_rectangle: (self.x, self.y, self.width, self.height, dp(14))
+            width: dp(1.6) if self.selected else dp(1)
+    Label:
+        text: root.text
+        bold: root.selected
+        font_size: sp(15)
+        color: T.PRIMARY_DARK if root.selected else T.TEXT
+        text_size: self.size
+        halign: 'left'
+        valign: 'middle'
+    LevelDots:
+        size_hint_x: None
+        width: dp(70)
+        level: root.level
+    Icon:
+        icon: 'check'
+        size_hint_x: None
+        width: dp(24)
+        font_size: sp(22)
+        color: T.PRIMARY
+        opacity: 1 if root.selected else 0
+
+<NavItem>:
+    orientation: 'vertical'
+    padding: 0, dp(8), 0, dp(4)
+    spacing: dp(1)
+    canvas.before:
+        Color:
+            rgba: T.PRIMARY if self.active else (0, 0, 0, 0)
+        RoundedRectangle:
+            pos: self.center_x - dp(14), self.top - dp(3)
+            size: dp(28), dp(3)
+            radius: [dp(2)]
+    Icon:
+        icon: root.icon
+        font_size: sp(24)
+        color: T.PRIMARY if root.active else T.MUTED
+    Label:
+        text: root.text
+        font_size: sp(11)
+        bold: root.active
+        size_hint_y: None
+        height: dp(14)
+        color: T.PRIMARY if root.active else T.MUTED
+
+<BottomNav>:
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+        Color:
+            rgba: T.LINE
+        Rectangle:
+            pos: self.x, self.top - dp(1)
+            size: self.width, dp(1)
+    NavItem:
+        icon: 'home'
+        text: 'Beranda'
+        active: root.current == 'home'
+        on_release: app.go('home')
+    NavItem:
+        icon: 'hospital'
+        text: 'Penyakit'
+        active: root.current == 'penyakit'
+        on_release: app.go('penyakit')
+    NavItem:
+        icon: 'list'
+        text: 'Gejala'
+        active: root.current == 'gejala'
+        on_release: app.go('gejala')
+    NavItem:
+        icon: 'history'
+        text: 'Riwayat'
+        active: root.current == 'riwayat'
+        on_release: app.go('riwayat')
+    NavItem:
+        icon: 'info'
+        text: 'Tentang'
+        active: root.current == 'tentang'
+        on_release: app.go('tentang')
+
+# ───────────── Root & layar ─────────────
+<Root>:
+    orientation: 'vertical'
+    canvas.before:
+        Color:
+            rgba: T.BG
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    ScreenManager:
+        id: sm
+    BottomNav:
+        size_hint_y: None
+        height: dp(64) if root.show_nav else 0
+        opacity: 1 if root.show_nav else 0
+        disabled: not root.show_nav
+        current: root.nav_current
+
+<PageScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        AppBar:
+            title: root.title
+            show_back: root.show_back
+        Page:
+            id: page
+
+<HomeScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        GradientBox:
+            size_hint_y: None
+            height: dp(200)
+            padding: dp(24), dp(20), dp(20), dp(26)
+            spacing: dp(8)
+            BoxLayout:
+                orientation: 'vertical'
+                spacing: dp(2)
+                Label:
+                    text: 'Selamat datang di'
+                    size_hint_y: None
+                    height: dp(24)
+                    font_size: sp(14)
+                    color: 1, 1, 1, .8
+                    text_size: self.size
+                    halign: 'left'
+                    valign: 'bottom'
+                Label:
+                    text: 'Pakar Kelinci'
+                    size_hint_y: None
+                    height: dp(48)
+                    font_size: sp(32)
+                    bold: True
+                    color: 1, 1, 1, 1
+                    text_size: self.size
+                    halign: 'left'
+                    valign: 'middle'
+                Label:
+                    text: 'Sistem pakar diagnosa penyakit kelinci dengan metode Certainty Factor'
+                    font_size: sp(13)
+                    color: 1, 1, 1, .85
+                    text_size: self.size
+                    halign: 'left'
+                    valign: 'top'
+            RabbitLogo:
+                size_hint: None, None
+                size: dp(96), dp(96)
+                pos_hint: {'center_y': .5}
+        Page:
+            id: page
+            Card:
+                bg: T.PRIMARY_DARK
+                padding: dp(20)
+                spacing: dp(10)
+                Txt:
+                    text: 'Mulai Konsultasi'
+                    font_size: sp(19)
+                    bold: True
+                    color: 1, 1, 1, 1
+                Txt:
+                    text: 'Jawab %d pertanyaan seputar gejala kelinci Anda, lalu dapatkan diagnosa awal beserta tingkat keyakinannya.' % app.n_gejala
+                    color: 1, 1, 1, .85
+                Widget:
+                    size_hint_y: None
+                    height: dp(2)
+                RoundBtn:
+                    text: 'Mulai Sekarang'
+                    bg: 1, 1, 1, 1
+                    fg: T.PRIMARY_DARK
+                    on_release: app.mulai()
+            Card:
+                orientation: 'horizontal'
+                padding: dp(8), dp(14)
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: dp(50)
+                    Label:
+                        text: str(app.n_penyakit)
+                        bold: True
+                        font_size: sp(24)
+                        color: T.PRIMARY
+                    Label:
+                        text: 'Penyakit'
+                        font_size: sp(12)
+                        color: T.MUTED
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: dp(50)
+                    Label:
+                        text: str(app.n_gejala)
+                        bold: True
+                        font_size: sp(24)
+                        color: T.PRIMARY
+                    Label:
+                        text: 'Gejala'
+                        font_size: sp(12)
+                        color: T.MUTED
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: dp(50)
+                    Label:
+                        text: 'CF'
+                        bold: True
+                        font_size: sp(24)
+                        color: T.PRIMARY
+                    Label:
+                        text: 'Metode'
+                        font_size: sp(12)
+                        color: T.MUTED
+            H2:
+                text: 'Menu Utama'
+            GridLayout:
+                cols: 2
+                spacing: dp(12)
+                size_hint_y: None
+                height: self.minimum_height
+                MenuTile:
+                    title: 'Data Penyakit'
+                    subtitle: '%d jenis penyakit' % app.n_penyakit
+                    icon: 'hospital'
+                    on_release: app.go('penyakit')
+                MenuTile:
+                    title: 'Daftar Gejala'
+                    subtitle: '%d gejala' % app.n_gejala
+                    icon: 'list'
+                    on_release: app.go('gejala')
+                MenuTile:
+                    title: 'Riwayat'
+                    subtitle: 'Hasil konsultasi'
+                    icon: 'history'
+                    on_release: app.go('riwayat')
+                MenuTile:
+                    title: 'Tentang'
+                    subtitle: 'Metode & info'
+                    icon: 'info'
+                    on_release: app.go('tentang')
+            Card:
+                bg: T.AMBER_LIGHT
+                padding: dp(18)
+                H2:
+                    text: 'Tips Perawatan'
+                    color: 0.47, 0.27, 0.03, 1
+                Txt:
+                    text: '- Sediakan hay (rumput kering) setiap hari.\n- Jaga kandang tetap bersih dan kering.\n- Bawa ke dokter hewan jika kelinci tidak makan lebih dari 12 jam.'
+                    color: 0.47, 0.27, 0.03, 1
+
+<KonsultasiScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        AppBar:
+            title: 'Konsultasi'
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: dp(34)
+                padding: dp(12), 0
+                spacing: dp(8)
+                Label:
+                    text: 'Gejala %d dari %d' % (root.index + 1, root.total)
+                    size_hint_y: None
+                    height: dp(18)
+                    font_size: sp(13)
+                    color: 1, 1, 1, .9
+                    text_size: self.size
+                    halign: 'left'
+                    valign: 'middle'
+                PillBar:
+                    value: (root.index + 1) / float(max(root.total, 1))
+                    track: 1, 1, 1, .28
+                    fill: 1, 1, 1, 1
+        BoxLayout:
+            orientation: 'vertical'
+            padding: dp(16), dp(16), dp(16), dp(10)
+            spacing: dp(12)
+            Card:
+                padding: dp(18)
+                spacing: dp(10)
+                Badge:
+                    text: 'Kode ' + root.kode
+                Txt:
+                    text: root.teks
+                    font_size: sp(20)
+                    bold: True
+                Muted:
+                    text: 'Seberapa yakin kelinci Anda mengalami gejala ini?'
+            ScrollView:
+                do_scroll_x: False
+                bar_width: 0
+                BoxLayout:
+                    id: opts
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: dp(9)
+                    padding: 0, dp(2)
+            BoxLayout:
+                size_hint_y: None
+                height: dp(52)
+                spacing: dp(10)
+                RoundBtn:
+                    text: 'Sebelumnya'
+                    bg: T.PRIMARY_LIGHT
+                    fg: T.PRIMARY_DARK
+                    on_release: root.prev()
+                RoundBtn:
+                    text: 'Lewati'
+                    on_release: root.next()
