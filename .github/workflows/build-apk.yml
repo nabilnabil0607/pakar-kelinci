@@ -21,6 +21,10 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
       - name: Install buildozer
         run: pip install buildozer "cython<3"
+      - name: Abaikan build-tools versi rc
+        run: |
+          F=$(python -c "import buildozer,os;print(os.path.join(os.path.dirname(buildozer.__file__),'targets','android.py'))")
+          sed -i "s/build_tools_versions.append(parse(version))/(None if 'rc' in version else build_tools_versions.append(parse(version)))/" "$F"
       - name: Build debug APK
         run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
