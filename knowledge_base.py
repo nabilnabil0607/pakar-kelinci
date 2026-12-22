@@ -1,98 +1,127 @@
-"""Basis pengetahuan: gejala, penyakit, dan nilai CF pakar."""
+"""Basis pengetahuan: gejala, penyakit, dan nilai CF pakar.
 
+SEMUA nilai CF pakar, daftar penyakit, dan daftar gejala diambil dari satu jurnal:
+
+    Sajida, M., Yuhandri, Y., & Nurcahyo, G. W. (2024). Perancangan Sistem Pakar
+    Dengan Metode Forward Chaining dan Certainty Factor Untuk Mendeteksi Penyakit
+    Kelinci. Jurnal KomtekInfo, 11(3), 98-105. doi:10.35134/komtekinfo.v11i3.546
+
+    - Daftar penyakit        : Tabel 1 (hal. 103)
+    - Daftar gejala          : Tabel 2 (hal. 103)
+    - Skala keyakinan (CF)   : Tabel 3 (hal. 103)
+    - CF pakar gejala-penyakit: Tabel 4 (hal. 104)
+      Pakar: Drh. Idham Fahmi, UPTD Rumah Sakit Hewan Sumatera Barat.
+
+Nilai CF tidak boleh diubah tanpa sumber jurnal. Lihat SUMBER_NILAI_CF.md.
+"""
+
+SUMBER_UTAMA = ("Sajida, M., Yuhandri, Y., & Nurcahyo, G. W. (2024). Perancangan "
+                "Sistem Pakar Dengan Metode Forward Chaining dan Certainty Factor "
+                "Untuk Mendeteksi Penyakit Kelinci. Jurnal KomtekInfo, 11(3), 98-105.")
+SUMBER_CF = "Sajida dkk. (2024), Tabel 4, hal. 104"
+
+# Tabel 2 (hal. 103)
 GEJALA = {
-    "G01": "Kelinci sering menggaruk badan / gatal berlebihan",
-    "G02": "Bulu rontok",
-    "G03": "Kulit bersisik atau berkerak",
-    "G04": "Kerak tebal kecokelatan di dalam telinga",
-    "G05": "Sering menggoyangkan kepala / menggaruk telinga",
-    "G06": "Bersin-bersin",
-    "G07": "Keluar lendir kental dari hidung",
-    "G08": "Mata berair / belekan",
-    "G09": "Nafsu makan menurun",
-    "G10": "Diare",
-    "G11": "Feses berlendir atau berdarah",
-    "G12": "Perut kembung / mengeras",
-    "G13": "Lesu dan lemas",
-    "G14": "Berat badan menurun",
-    "G15": "Luka / kemerahan di telapak kaki",
-    "G16": "Pincang atau enggan bergerak",
-    "G17": "Bercak botak berbentuk bulat",
-    "G18": "Kelopak mata / wajah / telinga membengkak",
-    "G19": "Sulit bernapas / napas berbunyi",
-    "G20": "Tidak buang kotoran > 12 jam",
-    "G21": "Kepala miring",
-    "G22": "Bulu kaki depan kusut dan basah (sering mengusap hidung)",
+    "G01": "Nafsu makan hilang",
+    "G02": "Berat badan turun",
+    "G03": "Kulit kemerah-merahan",
+    "G04": "Badan penuh koreng",
+    "G05": "Bulu rontok",
+    "G06": "Gatal-gatal pada tubuh",
+    "G07": "Sulit hamil / keguguran",
+    "G08": "Kulit telinga kemerah-merahan",
+    "G09": "Area sekitar mata berwarna merah",
+    "G10": "Badan lemas",
+    "G11": "Diare",
+    "G12": "Muntah",
+    "G13": "Suhu tubuh tinggi",
+    "G14": "Menggaruk daun telinga",
+    "G15": "Keluar cairan dalam lubang telinga",
+    "G16": "Gatal dan sakit pada telinga",
+    "G17": "Keluar cairan bernanah dari mata",
+    "G18": "Radang kelopak mata berwarna merah",
+    "G19": "Tulang kaki lemah dan bengkok",
+    "G20": "Suka makan bulu",
+    "G21": "Kanibal",
+    "G22": "Tidak kuat menahan berat badan",
+    "G23": "Keluar cairan dalam hidung",
+    "G24": "Sesak napas",
 }
 
-# CF pakar (0..1) per gejala untuk setiap penyakit
+# Teks default bila jurnal sumber tidak memuat deskripsi/penanganan penyakit.
+_BELUM_ADA_DESKRIPSI = ("Jurnal sumber belum memuat uraian untuk penyakit ini.")
+_BELUM_ADA_SOLUSI = ("Jurnal sumber belum memuat penanganan untuk penyakit ini. "
+                     "Segera konsultasikan ke dokter hewan.")
+
+# Tabel 1 (hal. 103) dan Tabel 4 (hal. 104).
+# Deskripsi/penanganan hanya diisi bila ada di jurnal yang Anda berikan
+# (Sari dkk., 2022, MEANS 7(2), hal. 217-218, Tabel 2). Selain itu diberi teks default.
 PENYAKIT = {
     "P01": {
-        "nama": "Scabies (Kudis)",
-        "deskripsi": "Infeksi tungau Sarcoptes scabiei yang menyerang kulit, "
-                     "biasanya di sekitar hidung, mulut, dan kaki.",
-        "solusi": "Isolasi kelinci, bersihkan kandang, dan konsultasikan ke dokter "
-                  "hewan untuk obat anti-tungau (mis. ivermectin).",
-        "gejala": {"G01": 0.8, "G02": 0.7, "G03": 0.8, "G09": 0.3, "G13": 0.2},
+        "nama": "Scabies",
+        "deskripsi": "Kudis akibat kutu mikroskopik yang bersarang di bawah lapisan "
+                     "kulit sehingga menimbulkan gatal. (Sari dkk., 2022, hal. 217)",
+        "solusi": "Pemberian obat antibiotik (suntik atau minum) oleh dokter hewan, "
+                  "jaga kebersihan kandang, dan isolasi kelinci yang terserang agar "
+                  "tidak menular. (Sari dkk., 2022, Tabel 2, hal. 218)",
+        "gejala": {
+            "G01": 0.6, "G02": 0.6, "G03": 0.8, "G04": 0.8, "G05": 0.8,
+            "G06": 1.0, "G07": 0.2, "G08": 0.6, "G09": 0.0, "G10": 0.6,
+        },
     },
     "P02": {
-        "nama": "Kutu Telinga (Ear Mites)",
-        "deskripsi": "Infestasi tungau Psoroptes cuniculi di saluran telinga.",
-        "solusi": "Jangan mencongkel kerak. Bawa ke dokter hewan untuk obat tetes "
-                  "telinga/anti-parasit dan bersihkan kandang.",
-        "gejala": {"G04": 0.9, "G05": 0.8, "G01": 0.5, "G21": 0.4},
+        "nama": "Gastroenteritis",
+        "deskripsi": _BELUM_ADA_DESKRIPSI,
+        "solusi": _BELUM_ADA_SOLUSI,
+        "gejala": {"G01": 0.8, "G02": 0.6, "G11": 0.6, "G12": 1.0, "G13": 0.8},
     },
     "P03": {
-        "nama": "Snuffles (Pasteurellosis)",
-        "deskripsi": "Infeksi saluran napas oleh bakteri Pasteurella multocida.",
-        "solusi": "Pisahkan dari kelinci lain, jaga kandang bersih dan berventilasi, "
-                  "dan segera periksa ke dokter hewan untuk antibiotik.",
-        "gejala": {"G06": 0.8, "G07": 0.9, "G08": 0.6, "G19": 0.6, "G09": 0.4,
-                   "G22": 0.5, "G13": 0.3},
+        "nama": "Radang Telinga",
+        "deskripsi": _BELUM_ADA_DESKRIPSI,
+        "solusi": _BELUM_ADA_SOLUSI,
+        "gejala": {
+            "G01": 0.8, "G02": 0.6, "G08": 0.4, "G05": 0.6, "G14": 1.0,
+            "G15": 0.6, "G16": 0.8, "G10": 0.8,
+        },
     },
     "P04": {
-        "nama": "Coccidiosis",
-        "deskripsi": "Infeksi protozoa Eimeria pada usus, berbahaya untuk kelinci muda.",
-        "solusi": "Jaga kebersihan kandang, beri cairan elektrolit, dan konsultasi "
-                  "ke dokter hewan untuk obat anti-koksidia.",
-        "gejala": {"G10": 0.8, "G11": 0.7, "G12": 0.4, "G14": 0.6, "G09": 0.5, "G13": 0.4},
+        "nama": "Radang Mata",
+        "deskripsi": "Mata mengeluarkan cairan dan tampak radang kemerahan, "
+                     "terutama pada kelopak atau selaput mata. (Sari dkk., 2022, hal. 217-218)",
+        "solusi": "Pengobatan memakai obat tetes atau salep mata yang mengandung "
+                  "antibiotik, sesuai petunjuk dokter hewan. "
+                  "(Sari dkk., 2022, Tabel 2, hal. 218)",
+        "gejala": {
+            "G01": 0.6, "G02": 0.6, "G17": 0.6, "G18": 1.0, "G22": 0.2, "G10": 0.6,
+        },
     },
     "P05": {
-        "nama": "Kembung / GI Stasis",
-        "deskripsi": "Pergerakan saluran cerna melambat atau berhenti; kondisi darurat.",
-        "solusi": "Segera ke dokter hewan. Sediakan hay dan air, "
-                  "dorong kelinci tetap bergerak ringan.",
-        "gejala": {"G12": 0.9, "G20": 0.8, "G09": 0.7, "G13": 0.5},
+        "nama": "Hipocalcium",
+        "deskripsi": _BELUM_ADA_DESKRIPSI,
+        "solusi": _BELUM_ADA_SOLUSI,
+        "gejala": {
+            "G01": 0.4, "G02": 0.6, "G05": 0.4, "G20": 0.4, "G21": 0.6,
+            "G07": 0.8, "G19": 0.8, "G22": 0.8, "G11": 0.2, "G10": 0.4,
+        },
     },
     "P06": {
-        "nama": "Pododermatitis (Sore Hocks)",
-        "deskripsi": "Radang dan luka pada telapak kaki akibat alas kandang kasar/lembap.",
-        "solusi": "Ganti alas dengan yang lembut dan kering, bersihkan luka, "
-                  "dan periksakan ke dokter hewan bila parah.",
-        "gejala": {"G15": 0.9, "G16": 0.7, "G09": 0.3},
-    },
-    "P07": {
-        "nama": "Ringworm (Dermatofitosis)",
-        "deskripsi": "Infeksi jamur kulit, dapat menular ke manusia.",
-        "solusi": "Gunakan sarung tangan saat menangani, beri antijamur sesuai "
-                  "resep dokter hewan, dan desinfeksi kandang.",
-        "gejala": {"G17": 0.9, "G03": 0.6, "G02": 0.6, "G01": 0.4},
-    },
-    "P08": {
-        "nama": "Myxomatosis",
-        "deskripsi": "Penyakit virus serius yang ditularkan serangga dan sangat mematikan.",
-        "solusi": "Segera hubungi dokter hewan, isolasi, dan lindungi kandang dari "
-                  "nyamuk/kutu. Vaksinasi bila tersedia.",
-        "gejala": {"G18": 0.9, "G08": 0.5, "G13": 0.5, "G09": 0.4, "G19": 0.3},
+        "nama": "Pneumonia",
+        "deskripsi": "Radang paru-paru yang disebabkan bakteri Pasteurella dan dapat "
+                     "menular. (Sari dkk., 2022, hal. 217)",
+        "solusi": "Pemberian antibiotik dan perawatan oleh dokter hewan. "
+                  "(Sari dkk., 2022, Tabel 2, hal. 218)",
+        "gejala": {"G01": 0.4, "G02": 0.6, "G24": 1.0, "G23": 0.6, "G10": 0.6},
     },
 }
 
-# Pilihan keyakinan pengguna -> CF user
+# Skala keyakinan pengguna: istilah dan nilai mengikuti Tabel 3 (hal. 103).
+# "Tidak tahu" memakai batas atas 0,2 seperti Burhani dkk. (2014), hal. 4.
+# "Tidak" (0,0) = gejala tidak dialami, sehingga tidak ikut dihitung.
 PILIHAN_USER = [
     ("Tidak", 0.0),
     ("Tidak tahu", 0.2),
-    ("Sedikit yakin", 0.4),
-    ("Cukup yakin", 0.6),
-    ("Yakin", 0.8),
-    ("Sangat yakin", 1.0),
+    ("Mungkin", 0.4),
+    ("Kemungkinan besar", 0.6),
+    ("Hampir pasti", 0.8),
+    ("Pasti", 1.0),
 ]

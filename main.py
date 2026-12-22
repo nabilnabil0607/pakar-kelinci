@@ -17,7 +17,8 @@ from kivy.utils import platform
 
 import theme as T
 from cf_engine import hitung_cf, kategori
-from knowledge_base import GEJALA, PENYAKIT, PILIHAN_USER
+from knowledge_base import (GEJALA, PENYAKIT, PILIHAN_USER, SUMBER_CF,
+                            SUMBER_UTAMA)
 from widgets import (BASE, BarRow, Card, ListTile, OptionBtn, ResultHero,
                      RoundBtn, Txt, Badge)  # noqa: F401  (registrasi widget)
 
@@ -239,6 +240,10 @@ class DetailScreen(PageScreen):
                                     label_persen=f"{cf:.2f}"))
         body.add_widget(kartu)
         body.add_widget(info_card("Penanganan", p["solusi"]))
+        body.add_widget(info_card(
+            "Sumber Data",
+            f"Nilai bobot pakar: {SUMBER_CF}.\n"
+            "Pakar: Drh. Idham Fahmi, UPTD Rumah Sakit Hewan Sumatera Barat."))
 
 
 class GejalaScreen(PageScreen):
@@ -287,8 +292,15 @@ class TentangScreen(PageScreen):
             "tingkat keyakinan pada gejala, lalu sistem menggabungkan semuanya:\n\n"
             "[b]CF(H,E) = CF pakar x CF user[/b]\n"
             "[b]CF gabungan = CF lama + CF baru x (1 - CF lama)[/b]"))
+        b.add_widget(info_card(
+            "Sumber Basis Pengetahuan",
+            "Daftar penyakit, daftar gejala, dan seluruh nilai CF pakar diambil "
+            "dari jurnal berikut (Tabel 1, 2, dan 4):\n\n" + SUMBER_UTAMA + "\n\n"
+            "Pakar: Drh. Idham Fahmi, UPTD Rumah Sakit Hewan Sumatera Barat.\n"
+            "Uraian dan penanganan penyakit dikutip dari Sari dkk. (2022), "
+            "MEANS 7(2), 215-221, bila tersedia."))
         skala = "\n".join(f"{n}  =  {v:.1f}" for n, v in PILIHAN_USER)
-        b.add_widget(info_card("Skala Keyakinan Pengguna", skala))
+        b.add_widget(info_card("Skala Keyakinan Pengguna (Tabel 3)", skala))
         b.add_widget(info_card(
             "Penting",
             "Aplikasi ini bukan pengganti dokter hewan. Bila kelinci tampak "

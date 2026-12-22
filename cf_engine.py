@@ -1,4 +1,9 @@
-"""Mesin inferensi Certainty Factor (CF)."""
+"""Mesin inferensi Certainty Factor (CF).
+
+Rumus mengikuti Sajida dkk. (2024), hal. 104:
+    CF(H,E)      = CF(user) x CF(pakar)
+    CF gabungan  = CF lama + CF baru x (1 - CF lama)      (untuk CF > 0)
+"""
 from knowledge_base import PENYAKIT
 
 
@@ -44,10 +49,14 @@ def hitung_cf(jawaban: dict) -> list:
 
 
 def kategori(cf: float) -> str:
+    """Istilah tingkat keyakinan mengikuti Tabel 3 Sajida dkk. (2024):
+    nilai CF dipetakan ke istilah dengan batas bawah terdekat."""
+    if cf >= 1.0:
+        return "Pasti"
     if cf >= 0.8:
-        return "Keyakinan sangat tinggi"
+        return "Hampir pasti"
     if cf >= 0.6:
-        return "Keyakinan tinggi"
+        return "Kemungkinan besar"
     if cf >= 0.4:
-        return "Keyakinan sedang"
-    return "Keyakinan rendah"
+        return "Mungkin"
+    return "Tidak tahu"
