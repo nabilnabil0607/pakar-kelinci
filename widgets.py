@@ -181,12 +181,12 @@ class Gauge(FloatLayout):
 class LevelDots(Widget):
     """5 titik yang menunjukkan tingkat keyakinan (0-5)."""
     level = NumericProperty(0)
-    on_color = ListProperty(T.PRIMARY)
+    dot_color = ListProperty(T.PRIMARY)
 
     def __init__(self, **kw):
         super().__init__(**kw)
         self.bind(pos=self._draw, size=self._draw, level=self._draw,
-                  on_color=self._draw)
+                  dot_color=self._draw)
         self._draw()
 
     def _draw(self, *_):
@@ -195,7 +195,7 @@ class LevelDots(Widget):
         gap = (self.width - 5 * d) / 4 if self.width > 5 * d else dp(3)
         with self.canvas:
             for i in range(5):
-                Color(*(self.on_color if i < self.level else T.LINE))
+                Color(*(self.dot_color if i < self.level else T.LINE))
                 Ellipse(pos=(self.x + i * (d + gap), self.center_y - d / 2),
                         size=(d, d))
 
@@ -203,6 +203,7 @@ class LevelDots(Widget):
 class OptionBtn(ButtonBehavior, BoxLayout):
     text = StringProperty("")
     level = NumericProperty(0)
+    negatif = BooleanProperty(False)
     selected = BooleanProperty(False)
 
 

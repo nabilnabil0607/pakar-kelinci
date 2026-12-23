@@ -92,7 +92,8 @@ class KonsultasiScreen(Screen):
         self.opts = []
         self._lock = False
         for i, (nama, _) in enumerate(PILIHAN_USER):
-            w = OptionBtn(text=nama, level=i)
+            w = OptionBtn(text=nama, level=round(abs(PILIHAN_USER[i][1]) * 5),
+                          negatif=PILIHAN_USER[i][1] < 0)
             w.bind(on_release=lambda inst, i=i: self.pilih(i))
             self.ids.opts.add_widget(w)
             self.opts.append(w)
@@ -145,8 +146,9 @@ class HasilScreen(PageScreen):
         if not hasil:
             body.add_widget(info_card(
                 "Tidak ada penyakit terdeteksi",
-                "Anda belum memilih gejala apa pun. Ulangi konsultasi dan "
-                "pilih tingkat keyakinan di atas \"Tidak\" untuk gejala yang dialami."))
+                "Tidak ada penyakit yang cocok dengan gejala yang Anda pilih. "
+                "Ulangi konsultasi dan pilih tingkat keyakinan di atas \"Tidak\" "
+                "untuk gejala yang dialami."))
         else:
             top = hasil[0]
             hero = ResultHero(nama=top["nama"], kategori=kategori(top["cf"]),
@@ -198,12 +200,17 @@ class RincianScreen(PageScreen):
             top["nama"],
             "Rumus yang dipakai:\n"
             "[b]CF(H,E) = CF pakar x CF user[/b]\n"
-            "[b]CF gabungan = CF lama + CF baru x (1 - CF lama)[/b]"))
+            "[b]CF gabungan = CF lama + CF baru x (1 - CF lama)[/b]\n"
+            "Bila ada jawaban \"tidak\" (CF negatif), rumus gabungannya "
+            "disesuaikan, lihat bagian Tentang."))
         for i, s in enumerate(top["langkah"], 1):
             teks = (f"CF pakar {s['cf_pakar']:.2f} x CF user {s['cf_user']:.2f}"
                     f" = [b]{s['cf_h']:.3f}[/b]\n")
             if i == 1:
                 teks += f"CF gabungan = [b]{s['cf_baru']:.4f}[/b]"
+            elif s['cf_lama'] < 0 or s['cf_h'] < 0:
+                teks += (f"CF gabungan (CF lama {s['cf_lama']:.4f}, "
+                         f"rumus tanda berbeda/negatif) = [b]{s['cf_baru']:.4f}[/b]")
             else:
                 teks += (f"CF gabungan = {s['cf_lama']:.4f} + {s['cf_h']:.3f}"
                          f" x (1 - {s['cf_lama']:.4f}) = [b]{s['cf_baru']:.4f}[/b]")
@@ -291,7 +298,11 @@ class TentangScreen(PageScreen):
             "Setiap gejala memiliki bobot keyakinan pakar. Anda memberi "
             "tingkat keyakinan pada gejala, lalu sistem menggabungkan semuanya:\n\n"
             "[b]CF(H,E) = CF pakar x CF user[/b]\n"
-            "[b]CF gabungan = CF lama + CF baru x (1 - CF lama)[/b]"))
+            "[b]CF gabungan = CF lama + CF baru x (1 - CF lama)[/b]\n\n"
+            "Bila CF lama dan CF baru sama-sama negatif:\n"
+            "[b]CF lama + CF baru x (1 + CF lama)[/b]\n"
+            "Bila tandanya berbeda:\n"
+            "[b](CF lama + CF baru) / (1 - nilai terkecil dari |CF lama| dan |CF baru|)[/b]"))
         b.add_widget(info_card(
             "Sumber Basis Pengetahuan",
             "Daftar penyakit, daftar gejala, dan seluruh nilai CF pakar diambil "

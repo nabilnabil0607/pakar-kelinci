@@ -14,20 +14,25 @@ Semua penyakit, gejala, dan nilai CF pakar pada aplikasi berasal dari satu jurna
 ## Sumber pendukung
 
 - **Uraian dan penanganan** Scabies, Radang Mata, dan Pneumonia: Lidiya Okta Sari, Lena Elfianty, Rizka Tri Alinse (2022). *Sistem Pakar Diagnosa Penyakit Pada Kelinci Anggora Menggunakan Metode Certainty Factor.* MEANS (Media Informasi Analisa dan Sistem), 7(2), hal. 215-221. Uraian: hal. 217-218; penanganan: Tabel 2, hal. 218.
-- **Nilai 'Tidak tahu' = 0,2**: Ananda Ayu Zahara Burhani, Budi Harijanto, Hendra Pradibta (2014). *Sistem Pakar Diagnosis Penyakit pada Kelinci Menggunakan Metode Certainty Factor.* Jurnal Informatika Polinema, 1(1), hal. 4.
+- **Rumus gabungan untuk CF negatif**: Burhani dkk. (2014), hal. 2 (kedua CF positif dan kedua CF negatif). Untuk tanda berbeda dipakai rumus standar metode Certainty Factor: (CF lama + CF baru) / (1 - nilai terkecil dari |CF lama| dan |CF baru|). Jurnal Sajida hanya memberi rumus untuk CF positif.
 
 ## Skala keyakinan pengguna (Sajida dkk., 2024, Tabel 3, hal. 103)
 
 | Istilah | Nilai CF |
 |---|---|
-| Tidak | 0.0 |
-| Tidak tahu | 0.2 |
-| Mungkin | 0.4 |
-| Kemungkinan besar | 0.6 |
-| Hampir pasti | 0.8 |
-| Pasti | 1.0 |
+| Pasti tidak | -1.0 |
+| Hampir pasti tidak | -0.8 |
+| Kemungkinan besar tidak | -0.6 |
+| Mungkin tidak | -0.4 |
+| Tidak tahu | 0 |
+| Mungkin ya | 0.4 |
+| Kemungkinan besar ya | 0.6 |
+| Hampir pasti ya | 0.8 |
+| Pasti ya | 1.0 |
 
-Catatan: 'Tidak' = 0,0 berarti gejala tidak dialami (tidak ikut dihitung). Tabel 3 menulis 'Tidak tahu' pada rentang -0,2 sampai 0,2; aplikasi memakai 0,2 sesuai Burhani dkk. (2014).
+Dua hal berbeda dari tulisan Tabel 3:
+- "Pasti tidak" di Tabel 3 tertulis -0.1. Teks tepat di bawah tabel menyebut skala -1 sampai 1, dan Burhani dkk. (2014), Tabel 1 hal. 2 menulis -1.0. Jadi dipakai -1.0.
+- "Tidak tahu" di Tabel 3 berupa rentang -0.2 sampai 0.2. Dipakai 0 (di dalam rentang).
 
 ## Nilai CF pakar tiap gejala (Sajida dkk., 2024, Tabel 4, hal. 104)
 

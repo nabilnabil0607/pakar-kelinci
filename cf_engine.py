@@ -2,14 +2,25 @@
 
 Rumus mengikuti Sajida dkk. (2024), hal. 104:
     CF(H,E)      = CF(user) x CF(pakar)
-    CF gabungan  = CF lama + CF baru x (1 - CF lama)      (untuk CF > 0)
+    CF gabungan  = CF lama + CF baru x (1 - CF lama)      (kedua CF > 0)
+Untuk jawaban "tidak" (CF negatif) dipakai rumus gabungan standar:
+    kedua CF < 0 : CF lama + CF baru x (1 + CF lama)
+    beda tanda   : (CF lama + CF baru) / (1 - min(|CF lama|, |CF baru|))
+Rumus kedua CF > 0 dan kedua CF < 0 ada di Burhani dkk. (2014), hal. 2.
 """
 from knowledge_base import PENYAKIT
 
 
 def cf_kombinasi(cf_lama: float, cf_baru: float) -> float:
-    """CF_combine = CF_lama + CF_baru * (1 - CF_lama)  (untuk CF positif)."""
-    return cf_lama + cf_baru * (1 - cf_lama)
+    """Gabungan dua CF, mengikuti tanda keduanya."""
+    if cf_lama >= 0 and cf_baru >= 0:
+        return cf_lama + cf_baru * (1 - cf_lama)
+    if cf_lama <= 0 and cf_baru <= 0:
+        return cf_lama + cf_baru * (1 + cf_lama)
+    penyebut = 1 - min(abs(cf_lama), abs(cf_baru))
+    if penyebut == 0:
+        return 0.0
+    return (cf_lama + cf_baru) / penyebut
 
 
 def hitung_cf(jawaban: dict) -> list:
@@ -24,7 +35,8 @@ def hitung_cf(jawaban: dict) -> list:
         langkah = []
         for g, cf_pakar in p["gejala"].items():
             cf_user = jawaban.get(g, 0.0)
-            if cf_user <= 0:
+            # "Tidak tahu" (0) atau bobot pakar 0 tidak ikut dihitung
+            if cf_user == 0 or cf_pakar <= 0:
                 continue
             cf_h = cf_pakar * cf_user
             cf_lama = cf_total
@@ -33,7 +45,8 @@ def hitung_cf(jawaban: dict) -> list:
                 "gejala": g, "cf_pakar": cf_pakar, "cf_user": cf_user,
                 "cf_h": cf_h, "cf_lama": cf_lama, "cf_baru": cf_total,
             })
-        if langkah:
+        # hanya penyakit dengan CF akhir positif yang ditampilkan
+        if langkah and cf_total > 0:
             hasil.append({
                 "kode": kode,
                 "nama": p["nama"],

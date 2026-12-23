@@ -114,14 +114,21 @@ PENYAKIT = {
     },
 }
 
-# Skala keyakinan pengguna: istilah dan nilai mengikuti Tabel 3 (hal. 103).
-# "Tidak tahu" memakai batas atas 0,2 seperti Burhani dkk. (2014), hal. 4.
-# "Tidak" (0,0) = gejala tidak dialami, sehingga tidak ikut dihitung.
+# Skala keyakinan pengguna: istilah dan nilai mengikuti Tabel 3 Sajida dkk.
+# (2024), hal. 103.
+# - "Pasti tidak": Tabel 3 tertulis -0.1, padahal teks di bawahnya menyebut
+#   skala -1 sampai 1 dan Burhani dkk. (2014), Tabel 1 hal. 2 menulis -1.0.
+#   Jadi dipakai -1.0.
+# - "Tidak tahu": Tabel 3 berupa rentang -0.2 sampai 0.2. Dipakai 0.0
+#   (di dalam rentang, tidak menambah dan tidak mengurangi keyakinan).
 PILIHAN_USER = [
-    ("Tidak", 0.0),
-    ("Tidak tahu", 0.2),
-    ("Mungkin", 0.4),
-    ("Kemungkinan besar", 0.6),
-    ("Hampir pasti", 0.8),
-    ("Pasti", 1.0),
+    ("Pasti tidak", -1.0),
+    ("Hampir pasti tidak", -0.8),
+    ("Kemungkinan besar tidak", -0.6),
+    ("Mungkin tidak", -0.4),
+    ("Tidak tahu", 0.0),
+    ("Mungkin ya", 0.4),
+    ("Kemungkinan besar ya", 0.6),
+    ("Hampir pasti ya", 0.8),
+    ("Pasti ya", 1.0),
 ]
